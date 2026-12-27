@@ -385,6 +385,12 @@ void fireRing(float x, float y, int count, float offset, float speed, int kind) 
 // ゲームパッド・マウス・キーボード
 //------------------------------------------------------------
 void startGamepad() {
+  if (platform == LINUX) {
+    // Linuxでは，/dev/input/js0 などをJavaだけで読む．補助プログラムは使わない
+    gamepad = Gamepad.linux();
+    registerMethod("dispose", gamepad);
+    return;
+  }
   if (platform != MACOS) return;
   File helper = new File(sketchPath("gamepad-macos"));
   if (!helper.canExecute()) return;

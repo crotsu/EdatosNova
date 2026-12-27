@@ -5,6 +5,9 @@
 // 光る文字：色のついた文字を少しずつずらして重ね，その上に白い文字を描く
 void glowText(String message, float x, float y, float size, color glow) {
   textSize(size);
+  // 幅の広いフォントでも画面の両端で切れないように，はみ出すときだけ字を小さくする
+  float w = textWidth(message);
+  if (w > width - 24) textSize(size * (width - 24) / w);
   fill(glow, 45);
   for (int dx=-3; dx<=3; dx+=3) {
     for (int dy=-3; dy<=3; dy+=3) {
