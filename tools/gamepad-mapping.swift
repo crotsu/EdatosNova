@@ -7,6 +7,8 @@ import Foundation
 // ボタン番号の表（0から数えた番号）
 // 実機で確かめたあとは，ここだけ直してビルドし直す．
 // 番号は EdatosNova/gamepad-macos --probe で確かめられる．
+// Linuxの側の EdatosNova/LinuxJoystick.java も，同じ番号（common の左，下，右，START と，
+// 左スティックの軸）を持っている．片方を直したら，もう片方も直す．
 //------------------------------------------------------------
 struct ButtonLayout: Equatable {
     var name: String
