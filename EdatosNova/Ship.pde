@@ -36,14 +36,21 @@ class Ship {
 
   // 戦闘機の移動．マウスの位置(mx, my)へなめらかに近づく
   void update(float mx, float my) {
-    age++;
-    if (invincible > 0) invincible--;
-    if (alive == false) return;
     if (testMode) { mx = testX; my = testY; }
 
     // マウスまでの距離の35%ずつ近づく．遠いほど速く，近いほどゆっくりになる
-    float dx = (mx - x) * 0.35;
-    float dy = (my - y) * 0.35;
+    move((mx - x) * 0.35, (my - y) * 0.35);
+  }
+
+  void updateFromStick(float sx, float sy) {
+    move(sx * 8, sy * 8);
+  }
+
+  void move(float dx, float dy) {
+    age++;
+    if (invincible > 0) invincible--;
+    if (alive == false) return;
+
     // ただし1フレームに動ける距離は16まで
     float d = mag(dx, dy);
     if (d > 16) {
