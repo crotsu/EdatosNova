@@ -159,10 +159,10 @@ void displayTitle() {
   image(shipImg, 0, 0);
   popMatrix();
 
-  // 「CLICK TO START」をゆっくり点滅させる
+  // 開始方法をゆっくり点滅させる
   fill(255, 140 + 115 * sin(frameCount * 0.08));
   textSize(24);
-  text("CLICK TO START", width/2, 450);
+  text(pad.connected ? "CLICK OR PRESS MENU TO START" : "CLICK TO START", width/2, 450);
 
   // 操作方法
   String[][] controls = {
@@ -214,7 +214,7 @@ void displayResult(String title, color c) {
   if (sceneTimer > 60) {
     fill(255, 140 + 115 * sin(frameCount * 0.08));
     textSize(16);
-    text("CLICK TO RETURN TO TITLE", width/2, 480);
+    text(pad.connected ? "CLICK OR PRESS MENU TO RETURN" : "CLICK TO RETURN TO TITLE", width/2, 480);
   }
   popStyle();
 }

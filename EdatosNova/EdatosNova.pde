@@ -44,6 +44,12 @@ boolean paused = false;// 一時停止中かどうか
 // キーが押されているかどうか（keyは最後に押したキーしか分からないので，自分で覚えておく）
 boolean keyShot = false, keyHoming = false, keyBomb = false;
 
+Gamepad gamepad;
+Gamepad.State pad = Gamepad.State.NONE;
+boolean padMenuWasPressed = false;
+boolean moveWithGamepad = false;
+int lastMouseX, lastMouseY;
+
 // 画像（setupで1度だけ読み込んで使い回す）
 PImage shipImg, laserImg, backgroundImg;
 PImage[] enemyImg  = new PImage[3]; // 敵の画像．0:ドローン，1:ウィーバー，2:ガンナー
@@ -89,6 +95,7 @@ void setup() {
   resetGame();
   if (testMode == false) {
     startSound(); // 音を読み込んで，BGMを流し始める
+    startGamepad();
   }
 }
 
@@ -128,6 +135,7 @@ void resetGame() {
   shake = 0;
   flash = 0;
   paused = false;
+  moveWithGamepad = false;
 }
 
 // 場面を切り替える
@@ -141,6 +149,7 @@ void changeScene(int next) {
 //-------------------------------------------
 void draw() {
   // 1. 動かす
+  updateGamepad();
   int steps = testMode ? 6 : 1; // 動作確認のときは6倍速
   for (int i=0; i<steps; i++) {
     if (testMode) autoPilot();
@@ -197,7 +206,11 @@ void update() {
     stage.update(); // 敵やボスを出す
     handleInput();  // レーザー・ホーミング・ボムの発射
   }
-  ship.update(mouseX, mouseY);
+  if (scene == PLAY && moveWithGamepad) {
+    ship.updateFromStick(pad.x, pad.y);
+  } else {
+    ship.update(mouseX, mouseY);
+  }
 
   // ArrayListから要素を削除するときは，後ろから順番に調べる．
   // 前から調べると，削除した後ろの要素が1つ前に詰められて，次の要素を調べ忘れてしまうため．
@@ -272,23 +285,23 @@ void displayWorld() {
 void handleInput() {
   if (ship.alive == false) return;
 
-  // レーザー：左ボタンかZキーを押している間，ship.intervalフレームごとに発射する
-  boolean shotPressed = (mousePressed && mouseButton == LEFT) || keyShot;
+  // レーザー：押している間，ship.intervalフレームごとに発射する
+  boolean shotPressed = (mousePressed && mouseButton == LEFT) || keyShot || pad.shot;
   ship.shotCount++;
   if (shotPressed && ship.shotCount >= ship.interval) {
     ship.shoot();
     ship.shotCount = 0;
   }
 
-  // ホーミングレーザー：Hキー．一度撃つとship.homingIntervalフレーム待つ
+  // ホーミングレーザー：一度撃つとship.homingIntervalフレーム待つ
   ship.homingCount++;
-  if (keyHoming && ship.homingCount >= ship.homingInterval) {
+  if ((keyHoming || pad.homing) && ship.homingCount >= ship.homingInterval) {
     ship.shootHoming();
     ship.homingCount = 0;
   }
 
-  // ボム：右ボタンかスペースキー．ゲージが満タンのときだけ使える
-  boolean bombPressed = (mousePressed && mouseButton == RIGHT) || keyBomb;
+  // ボム：ゲージが満タンのときだけ使える
+  boolean bombPressed = (mousePressed && mouseButton == RIGHT) || keyBomb || pad.bomb;
   if (bombPressed && bombGauge >= 100) {
     useBomb();
   }
@@ -369,17 +382,53 @@ void fireRing(float x, float y, int count, float offset, float speed, int kind) 
 }
 
 //------------------------------------------------------------
-// マウスとキーボード
+// ゲームパッド・マウス・キーボード
 //------------------------------------------------------------
+void startGamepad() {
+  if (platform != MACOS) return;
+  File helper = new File(sketchPath("gamepad-macos"));
+  if (!helper.canExecute()) return;
+  try {
+    gamepad = new Gamepad(helper);
+    registerMethod("dispose", gamepad);
+  } catch (IOException e) {
+    println("ゲームパッドを起動できませんでした: " + e.getMessage());
+  }
+}
+
+void updateGamepad() {
+  if (gamepad == null) return;
+
+  Gamepad.State sample = gamepad.state();
+  pad = focused ? sample : Gamepad.State.NONE;
+  if (pad.menu && !padMenuWasPressed) {
+    if (scene == PLAY) paused = !paused;
+    else advanceScene();
+  }
+  padMenuWasPressed = sample.menu;
+
+  // スティックを離すとその場に止まり、マウスを動かすとマウス操作に戻る。
+  if (!pad.connected || mouseX != lastMouseX || mouseY != lastMouseY) {
+    moveWithGamepad = false;
+  }
+  if (pad.x != 0 || pad.y != 0) moveWithGamepad = true;
+  lastMouseX = mouseX;
+  lastMouseY = mouseY;
+}
+
 void mousePressed() {
-  // オープニング画面でクリックしたら，ゲームを開始する
+  advanceScene();
+}
+
+void advanceScene() {
+  // オープニング画面からゲームを開始する
   if (scene == TITLE) {
     resetGame();
     changeScene(PLAY);
     playBgm(bgmStage);
-    ship.shotCount = -20; // 開始のクリックでレーザーが出ないように少し待たせる
+    ship.shotCount = -20; // 開始時にレーザーが出ないように少し待たせる
   }
-  // ゲームオーバーやクリアの画面でクリックしたら，オープニング画面に戻る（すぐには戻らないよう1秒待つ）
+  // ゲームオーバーやクリアの画面では、1秒待ってからオープニング画面に戻る
   else if ((scene == GAMEOVER || scene == CLEAR) && sceneTimer > 60) {
     resetGame();
     changeScene(TITLE);
