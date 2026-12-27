@@ -39,7 +39,7 @@ public class Gamepad {
         latest = parseState(line);
       }
     } catch (IOException ignored) {
-      // 終了時や読み取りの失敗時は、入力を解除する。
+      // 終了時や読み取りの失敗時は，入力を解除する
     } finally {
       latest = State.NONE;
       dispose();
@@ -55,7 +55,7 @@ public class Gamepad {
       float y = Float.parseFloat(fields[1]);
       if (!Float.isFinite(x) || !Float.isFinite(y)) return State.NONE;
 
-      // 中心付近の揺れを除き、斜め入力の速さも最大1にそろえる。
+      // 中心付近の揺れを除き，斜め入力の速さも最大1にそろえる
       double length = Math.hypot(x, y);
       double scale = length <= DEAD_ZONE ? 0
         : (Math.min(length, 1) - DEAD_ZONE) / ((1 - DEAD_ZONE) * length);

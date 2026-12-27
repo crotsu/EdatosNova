@@ -407,7 +407,7 @@ void updateGamepad() {
   }
   padMenuWasPressed = sample.menu;
 
-  // スティックを離すとその場に止まり、マウスを動かすとマウス操作に戻る。
+  // スティックを離すとその場に止まり，マウスを動かすとマウス操作に戻る
   if (!pad.connected || mouseX != lastMouseX || mouseY != lastMouseY) {
     moveWithGamepad = false;
   }
@@ -428,7 +428,7 @@ void advanceScene() {
     playBgm(bgmStage);
     ship.shotCount = -20; // 開始時にレーザーが出ないように少し待たせる
   }
-  // ゲームオーバーやクリアの画面では、1秒待ってからオープニング画面に戻る
+  // ゲームオーバーやクリアの画面では，1秒待ってからオープニング画面に戻る
   else if ((scene == GAMEOVER || scene == CLEAR) && sceneTimer > 60) {
     resetGame();
     changeScene(TITLE);
