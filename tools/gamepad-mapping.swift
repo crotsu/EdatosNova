@@ -41,7 +41,7 @@ struct ButtonLayout: Equatable {
 }
 
 enum ButtonTable {
-    // いま使う並び．GP20S がどちらになるかは，実機で確かめるまで決められない．
+    // いま使う並び．GP20S は，この並びで遊べることを実機で確かめた（2026-12-27）．
     static let layout = ButtonLayout.common
 
     // 操作の割り当て．下のボタンでレーザー，左でホーミング，右でボム，STARTでメニュー

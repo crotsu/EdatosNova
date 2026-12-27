@@ -31,10 +31,10 @@ macOS では，ゲームパッドでも遊べる．別のプロセスで動く�
 | 機器 | 読む道 | 状態 |
 |---|---|---|
 | Xbox や PlayStation など，Apple が対応している機種 | [GameController](https://developer.apple.com/documentation/gamecontroller/gcextendedgamepad) | 試作のときからある道．今回は実機で確かめていない |
-| 一般の USB ゲームパッド（HID の Joystick，GamePad，Multi-axis Controller） | IOKit の HID | 補助プログラムは対応している．実機ではまだ確かめていない |
-| エレコム JC-GP20S（有線） | IOKit の HID | 背面のスイッチを「D」（DirectInput）にして使う見込み．実機ではまだ確かめていない |
+| 一般の USB ゲームパッド（HID の Joystick，GamePad，Multi-axis Controller） | IOKit の HID | 補助プログラムは対応している．実機で確かめた機種は，下の JC-GP20S だけ |
+| エレコム JC-GP20S（有線） | IOKit の HID | 背面のスイッチを「D」（DirectInput）にして使う．2026-12-27に，実機で遊べることを確かめた |
 
-- JC-GP20S は，背面のスイッチを「D」（DirectInput）にしてからつなぐ．「X」（XInput）のままだと macOS では見えない見込み．どちらも実機で確かめるまでは見込みである
+- JC-GP20S は，背面のスイッチを「D」（DirectInput）にしてからつなぐ．つながると `GP20S-Dinput` という名前で見える．「X」（XInput）のままだと macOS では見えない見込み（確かめていない）
 - GameController が扱う機種は HID の側では読まないので，二重に入力されることはない
 - 使うのは最初に見つかった1台だけ．GameController の機器があるときは，そちらを使う
 - ゲームのウィンドウが手前にあるときだけ，操作が効く
@@ -58,7 +58,7 @@ HID で読む機器のボタン番号は，`tools/gamepad-mapping.swift` の `Bu
 | `ButtonLayout.common`（いまの設定） | 0 | 1 | 2 | 3 | 10 | 11 | SDL_GameControllerDB にあるエレコムの多くの機種（U3613M，U3912T，U4013S など） |
 | `ButtonLayout.u4113` | 0 | 3 | 1 | 2 | 8 | 9 | U4113 |
 
-JC-GP20S は SDL_GameControllerDB に載っていないので，どちらの並びになるかは実機で確かめるまで決められない．違っていたら，`ButtonTable.layout` を直してビルドし直す．十字キーはハット，左スティックは軸0と軸1を読む．スティックの中央のずれを無視する範囲は `ButtonTable.deadZone` で決める．
+JC-GP20S は，いまの設定のまま使える．並びの違う機種を使うときは，`ButtonTable.layout` を直してビルドし直す．十字キーはハット，左スティックは軸0と軸1を読む．スティックの中央のずれを無視する範囲は `ButtonTable.deadZone` で決める．
 
 #### ビルド
 
